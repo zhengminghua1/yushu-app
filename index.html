@@ -2,12 +2,17 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- PWA 全屏沉浸式配置 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fffcf8">
 <title>语书 · 多卷册版</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:#f5f3ef;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:12px}
-.app{max-width:480px;width:100%;height:90vh;max-height:800px;background:#fffcf8;border-radius:32px;box-shadow:0 20px 40px rgba(0,0,0,.12);display:flex;flex-direction:column;overflow:hidden;border:1px solid #e6dfd6}
+body{background:#fffcf8;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.app{width:100%;height:100%;display:flex;flex-direction:column;background:#fffcf8;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 .header{padding:16px 20px 10px;border-bottom:1px solid #ece5db;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
 .header h1{font-size:1.4rem;color:#3e362e}
 .header-actions{display:flex;gap:8px}
@@ -19,7 +24,7 @@ body{background:#f5f3ef;display:flex;justify-content:center;align-items:center;m
 .book-chip.active{background:#3e362e;color:#fff;border-color:#3e362e;font-weight:600}
 .book-chip.add{background:#fffcf8;border-style:dashed;color:#a19384}
 .book-chip .del-x{font-size:.75rem;opacity:0.6;cursor:pointer}
-.scroll{flex:1;overflow-y:auto;padding:20px 20px 8px;display:flex;flex-direction:column;gap:20px}
+.scroll{flex:1;overflow-y:auto;padding:20px 20px 8px;display:flex;flex-direction:column;gap:20px;-webkit-overflow-scrolling:touch}
 .card{background:#fff;border-radius:24px;padding:16px 18px;border:1px solid #ede7e0}
 .label{font-size:.7rem;letter-spacing:.8px;font-weight:600;color:#a19384;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .content{font-size:1rem;line-height:1.5;color:#2d2823;white-space:pre-wrap;min-height:2.5em;outline:none;border-bottom:2px solid #d9cec2;padding:6px 8px;background:#fefcf9;border-radius:4px}
@@ -92,7 +97,6 @@ body{background:#f5f3ef;display:flex;justify-content:center;align-items:center;m
 <div class="card"><div class="label">📖 书名</div><div class="content" contenteditable="true" id="bookTitle">未命名之书</div></div>
 <div class="card"><div class="label">✍️ 序</div><div class="content" contenteditable="true" id="prefaceContent">在此处写下序言……</div></div>
 
-<!-- 卷册与章节区域 -->
 <div class="card" style="padding-bottom:20px">
   <div class="label">
     <span>📚 卷册目录</span>
@@ -120,7 +124,7 @@ body{background:#f5f3ef;display:flex;justify-content:center;align-items:center;m
 
 <script>
 (function(){
-  var KEY='yb_multi_vol_v1', 
+  var KEY='yb_multi_vol_v3', 
       DEF={
         bookTitle:'未命名之书', preface:'在此处写下序言……', epilogue:'感谢聆听……',
         volumes:[
@@ -190,7 +194,6 @@ body{background:#f5f3ef;display:flex;justify-content:center;align-items:center;m
     curVolIdx=0; curChIdx=0; renderVolumes(); setTarget('title'); $('bookScroll').scrollTop=0;
   }
 
-  // 渲染卷册和章节
   function renderVolumes(){
     var d=getBook(); if(!d)return;
     volContainer.innerHTML='';
@@ -202,7 +205,6 @@ body{background:#f5f3ef;display:flex;justify-content:center;align-items:center;m
     d.volumes.forEach(function(vol, vIdx){
       var volCard=document.createElement('div'); volCard.className='volume-card';
       
-      // 卷头（卷名 + 删除卷）
       var vHead=document.createElement('div'); vHead.className='vol-head';
       var vInput=document.createElement('input'); vInput.type='text'; vInput.className='vol-title-input'; vInput.value=vol.title||''; vInput.placeholder='卷名';
       vInput.oninput=function(e){ vol.title=e.target.value; schSave(); };
@@ -214,7 +216,6 @@ body{background:#f5f3ef;display:flex;justify-content:center;align-items:center;m
       };
       vHead.appendChild(vInput); vHead.appendChild(vDel); volCard.appendChild(vHead);
 
-      // 章节容器
       var chWrap=document.createElement('div'); chWrap.className='chapters-wrap';
       vol.chapters.forEach(function(ch, cIdx){
         var chCard=document.createElement('div'); chCard.className='chapter';
@@ -240,7 +241,6 @@ body{background:#f5f3ef;display:flex;justify-content:center;align-items:center;m
         chWrap.appendChild(chCard);
       });
       
-      // 卷内的增加章节按钮
       var addChBtn=document.createElement('button'); addChBtn.className='add-ch-btn'; addChBtn.textContent='+ 增加本章节';
       addChBtn.onclick=function(){
         vol.chapters.push({id:genCId(), title:'新章节', content:''});
